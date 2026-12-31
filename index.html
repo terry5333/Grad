@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>畢業紀念冊｜復古翻頁預覽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-wood: #2b211a;
+      --paper-cream: #f4ead5;
+      --paper-edge: #e2d1b3;
+      --ink-dark: #3b2f26;
+      --ink-muted: #7a6652;
+      --accent-gold: #b08d57;
+      --book-width: min(86vw, 440px);
+      --book-height: calc(var(--book-width) * 1.414); /* A4 直式比例 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-wood);
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 232, 198, 0.12), transparent 60%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 8px
+        );
+      color: var(--paper-cream);
+      font-family: "Noto Serif TC", "Playfair Display", serif;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    /* 頂部標題 */
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      letter-spacing: 0.18em;
+      color: var(--paper-cream);
+      font-weight: 600;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .header p {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      letter-spacing: 0.14em;
+      color: var(--accent-gold);
+    }
+
+    /* 書本容器 */
+    .stage {
+      perspective: 1800px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .book {
+      position: relative;
+      width: var(--book-width);
+      height: var(--book-height);
+      transform-style: preserve-3d;
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.55),
+        0 4px 12px rgba(0, 0, 0, 0.4);
+      border-radius: 4px 10px 10px 4px;
+      background: #1d1510;
+    }
+
+    /* 模擬右側厚書頁邊緣 */
+    .book::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: -8px;
+      bottom: 4px;
+      width: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #d8c7aa 0px,
+        #f2e6cf 1px,
+        #cbb794 2px
+      );
+      border-radius: 0 3px 3px 0;
+      box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.25);
+      z-index: -1;
+    }
+
+    /* 單頁 */
+    .page {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+      border-radius: 2px 10px 10px 2px;
+      cursor: pointer;
+    }
+
+    .page.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .page-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--paper-cream);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.4), transparent 55%),
+        radial-gradient(circle at 80% 85%, rgba(168, 134, 84, 0.14), transparent 50%);
+      border-radius: 2px 10px 10px 2px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      border: 1px solid var(--paper-edge);
+      box-shadow:
+        inset 18px 0 28px -18px rgba(59, 47, 38, 0.35),
+        inset 0 0 0 1px rgba(176, 141, 87, 0.2);
+    }
+
+    /* 頁面背面 */
+    .page-back {
+      transform: rotateY(180deg);
+      border-radius: 10px 2px 2px 10px;
+      box-shadow: inset -18px 0 28px -18px rgba(59, 47, 38, 0.35);
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+    }
+
+    /* 圖片外框（復古角標感） */
+    .photo-frame {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      border: 1px solid rgba(122, 102, 82, 0.35);
+      padding: 6px;
+      background: #faf4e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: sepia(0.08) contrast(0.98);
+    }
+
+    /* 找不到圖片時的佔位樣式 */
+    .placeholder {
+      text-align: center;
+      color: var(--ink-muted);
+      padding: 20px;
+      border: 1px dashed rgba(122, 102, 82, 0.45);
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .placeholder strong {
+      font-size: 1.2rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-dark);
+    }
+
+    .placeholder span {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* 頁尾頁碼 */
+    .page-footer {
+      height: 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      padding: 0 4px;
+    }
+
+    /* 控制列 */
+    .controls {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: rgba(244, 234, 213, 0.08);
+      border: 1px solid rgba(176, 141, 87, 0.35);
+      backdrop-filter: blur(8px);
+      padding: 10px 20px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid rgba(176, 141, 87, 0.55);
+      color: var(--paper-cream);
+      font-family: inherit;
+      font-size: 0.88rem;
+      letter-spacing: 0.1em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-gold);
+      color: #211812;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .indicator {
+      min-width: 92px;
+      text-align: center;
+      font-size: 0.88rem;
+      letter-spacing: 0.14em;
+      color: var(--paper-cream);
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      color: rgba(244, 234, 213, 0.55);
+    }
+
+    @media (max-width: 480px) {
+      :root {
+        --book-width: 88vw;
+      }
+      .controls {
+        gap: 10px;
+        padding: 8px 14px;
+      }
+      .btn {
+        padding: 6px 12px;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>歲月留聲・畢業紀念冊</h1>
+    <p>CLASS YEARBOOK PREVIEW</p>
+  </header>
+
+  <main class="stage">
+    <div class="book" id="book"></div>
+  </main>
+
+  <nav class="controls" aria-label="翻頁控制">
+    <button class="btn" id="prevBtn" type="button">← 上一頁</button>
+    <span class="indicator" id="indicator">1 / 5</span>
+    <button class="btn" id="nextBtn" type="button">下一頁 →</button>
+  </nav>
+
+  <p class="hint">點擊書頁、使用鍵盤左右方向鍵或左右滑動皆可翻頁</p>
+
+  <script>
+    // 在這裡設定你的圖片檔名與頁面標籤
+    const pagesData = [
+      { src: "page1.jpg", label: "PAGE 01", caption: "封面・啟程" },
+      { src: "page2.jpg", label: "PAGE 02", caption: "回憶篇章" },
+      { src: "page3.jpg", label: "PAGE 03", caption: "校園日常" },
+      { src: "page4.jpg", label: "PAGE 04", caption: "並肩時光" },
+      { src: "page5.jpg", label: "PAGE 05", caption: "封底・再見" }
+    ];
+
+    const bookEl = document.getElementById("book");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const indicator = document.getElementById("indicator");
+
+    let currentPage = 0; // 0 代表正在看第 1 頁，最大到 pagesData.length - 1
+    const pageElements = [];
+
+    // 建立所有頁面
+    pagesData.forEach((item, index) => {
+      const page = document.createElement("div");
+      page.className = "page";
+      page.style.zIndex = pagesData.length - index;
+
+      page.innerHTML = `
+        <div class="page-face page-front">
+          <div class="photo-frame">
+            <img src="${item.src}" alt="${item.caption}" loading="lazy" />
+          </div>
+          <div class="page-footer">
+            <span>${item.caption}</span>
+            <span>${item.label}</span>
+          </div>
+        </div>
+        <div class="page-face page-back">
+          <span>YEARBOOK</span>
+        </div>
+      `;
+
+      // 若圖片尚未上傳，顯示復古佔位卡
+      const img = page.querySelector("img");
+      img.addEventListener("error", () => {
+        const frame = page.querySelector(".photo-frame");
+        frame.innerHTML = `
+          <div class="placeholder">
+            <strong>${item.label}</strong>
+            <span>請將 ${item.src} 放入與 index.html 同一層資料夾</span>
+          </div>
+        `;
+      });
+
+      // 點擊書頁：在當前頁時翻到下一頁；已翻過的頁點一下翻回來
+      page.addEventListener("click", () => {
+        if (page.classList.contains("flipped")) {
+          goPrev();
+        } else {
+          goNext();
+        }
+      });
+
+      bookEl.appendChild(page);
+      pageElements.push(page);
+    });
+
+    function updateUI() {
+      pageElements.forEach((page, index) => {
+        if (index < currentPage) {
+          page.classList.add("flipped");
+          page.style.zIndex = index + 1;
+        } else {
+          page.classList.remove("flipped");
+          page.style.zIndex = pagesData.length - index;
+        }
+      });
+
+      indicator.textContent = `${currentPage + 1} / ${pagesData.length}`;
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === pagesData.length - 1;
+    }
+
+    function goNext() {
+      if (currentPage < pagesData.length - 1) {
+        currentPage++;
+        updateUI();
+      }
+    }
+
+    function goPrev() {
+      if (currentPage > 0) {
+        currentPage--;
+        updateUI();
+      }
+    }
+
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+
+    // 鍵盤左右鍵翻頁
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") goNext();
+      if (e.key === "ArrowLeft") goPrev();
+    });
+
+    // 手機左右滑動翻頁
+    let touchStartX = 0;
+    bookEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    bookEl.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        if (diff < 0) goNext();
+        else goPrev();
+      }
+    }, { passive: true });
+
+    updateUI();
+  </script>
+</body>
+</html>
