@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>畢業紀念冊｜復古橫書翻頁預覽</title>
+  <title>歲月留聲・畢業紀念冊</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-wood: #2b211a;
-      --paper-cream: #f4ead5;
-      --paper-edge: #e2d1b3;
-      --ink-dark: #3b2f26;
-      --ink-muted: #7a6652;
-      --accent-gold: #b08d57;
-      --book-width: min(92vw, 880px);
+      --bg-wood: #1d140f;
+      --paper-cream: #efe2c6;
+      --paper-aged: #e3d0ab;
+      --paper-edge: #c8b087;
+      --ink-dark: #2f231a;
+      --ink-muted: #6c5742;
+      --gold-leaf: #c59b57;
+      --gold-dim: rgba(197, 155, 87, 0.42);
+      --leather-spine: #2a1812;
+      --book-width: min(92vw, 900px);
       --book-height: calc(var(--book-width) * 9 / 16);
     }
 
@@ -33,42 +36,67 @@
       justify-content: center;
       background-color: var(--bg-wood);
       background-image:
-        radial-gradient(circle at 50% 35%, rgba(255, 232, 198, 0.12), transparent 60%),
+        radial-gradient(ellipse at 50% 42%, rgba(235, 198, 140, 0.14), rgba(20, 13, 9, 0.88) 72%),
         repeating-linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
+          rgba(255, 235, 200, 0.02) 0px,
+          rgba(255, 235, 200, 0.02) 2px,
           transparent 2px,
-          transparent 8px
+          transparent 10px
         );
       color: var(--paper-cream);
-      font-family: "Noto Serif TC", "Playfair Display", serif;
+      font-family: "Noto Serif TC", "Cormorant Garamond", serif;
       padding: 20px 16px;
       overflow-x: hidden;
     }
 
+    /* 典藏刊頭 */
     .header {
       text-align: center;
       margin-bottom: 18px;
+      position: relative;
+    }
+
+    .header .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold-leaf);
+      margin-bottom: 4px;
     }
 
     .header h1 {
-      font-size: clamp(1.3rem, 2.8vw, 1.85rem);
-      letter-spacing: 0.18em;
-      color: var(--paper-cream);
+      font-size: clamp(1.35rem, 2.9vw, 1.95rem);
+      letter-spacing: 0.24em;
       font-weight: 600;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      color: #f6ebd4;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
     }
 
-    .header p {
-      margin-top: 4px;
-      font-size: 0.82rem;
-      letter-spacing: 0.16em;
-      color: var(--accent-gold);
+    .header .divider {
+      margin: 8px auto 0;
+      width: min(260px, 62vw);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-leaf), transparent);
+      position: relative;
     }
 
+    .header .divider::after {
+      content: "✦";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -56%);
+      background: var(--bg-wood);
+      padding: 0 10px;
+      color: var(--gold-leaf);
+      font-size: 0.72rem;
+    }
+
+    /* 書本舞台 */
     .stage {
-      perspective: 2200px;
+      perspective: 2400px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -82,28 +110,52 @@
       max-height: 68vh;
       aspect-ratio: 16 / 9;
       transform-style: preserve-3d;
+      border-radius: 5px 11px 11px 5px;
+      background: var(--leather-spine);
       box-shadow:
-        0 26px 56px rgba(0, 0, 0, 0.58),
-        0 4px 14px rgba(0, 0, 0, 0.42);
-      border-radius: 4px 10px 10px 4px;
-      background: #1d1510;
+        0 30px 64px rgba(0, 0, 0, 0.72),
+        0 6px 18px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px var(--gold-dim);
     }
 
+    /* 書脊壓紋與燙金線 */
+    .book::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 24px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(197, 155, 87, 0.16) 28%,
+        rgba(0, 0, 0, 0.35) 75%,
+        transparent 100%
+      );
+      border-radius: 5px 0 0 5px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* 右側厚書頁側邊 */
     .book::after {
       content: "";
       position: absolute;
-      top: 4px;
-      right: -8px;
-      bottom: 4px;
-      width: 8px;
+      top: 5px;
+      right: -10px;
+      bottom: 5px;
+      width: 10px;
       background: repeating-linear-gradient(
         90deg,
-        #d8c7aa 0px,
-        #f2e6cf 1px,
-        #cbb794 2px
+        #cbb691 0px,
+        #efe3ca 1.5px,
+        #b59e77 3px
       );
-      border-radius: 0 3px 3px 0;
-      box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.25);
+      border-radius: 0 4px 4px 0;
+      box-shadow:
+        inset -2px 0 4px rgba(0, 0, 0, 0.35),
+        4px 6px 14px rgba(0, 0, 0, 0.45);
       z-index: -1;
     }
 
@@ -112,8 +164,8 @@
       inset: 0;
       transform-origin: left center;
       transform-style: preserve-3d;
-      transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
-      border-radius: 2px 10px 10px 2px;
+      transition: transform 0.88s cubic-bezier(0.645, 0.045, 0.355, 1);
+      border-radius: 3px 11px 11px 3px;
       cursor: pointer;
     }
 
@@ -128,28 +180,60 @@
       -webkit-backface-visibility: hidden;
       background-color: var(--paper-cream);
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.4), transparent 55%),
-        radial-gradient(circle at 80% 85%, rgba(168, 134, 84, 0.14), transparent 50%);
-      border-radius: 2px 10px 10px 2px;
+        radial-gradient(circle at 16% 18%, rgba(255, 250, 238, 0.55), transparent 52%),
+        radial-gradient(circle at 86% 84%, rgba(145, 108, 58, 0.19), transparent 56%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(95, 72, 45, 0.025) 0px,
+          rgba(95, 72, 45, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      border-radius: 3px 11px 11px 3px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       padding: 12px 14px 10px;
       border: 1px solid var(--paper-edge);
       box-shadow:
-        inset 18px 0 28px -18px rgba(59, 47, 38, 0.35),
-        inset 0 0 0 1px rgba(176, 141, 87, 0.2);
+        inset 24px 0 34px -20px rgba(47, 35, 26, 0.42),
+        inset 0 0 0 1px rgba(197, 155, 87, 0.32);
+    }
+
+    /* 雙線內框 */
+    .page-face::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(108, 87, 66, 0.34);
+      border-radius: 2px 8px 8px 2px;
+      pointer-events: none;
     }
 
     .page-back {
       transform: rotateY(180deg);
-      border-radius: 10px 2px 2px 10px;
-      box-shadow: inset -18px 0 28px -18px rgba(59, 47, 38, 0.35);
+      border-radius: 11px 3px 3px 11px;
+      background:
+        radial-gradient(circle at center, rgba(197, 155, 87, 0.12), transparent 68%),
+        linear-gradient(145deg, #352119, #21130e);
+      border-color: rgba(197, 155, 87, 0.45);
+      box-shadow: inset -20px 0 30px -18px rgba(0, 0, 0, 0.55);
       align-items: center;
       justify-content: center;
-      color: var(--ink-muted);
+      color: var(--gold-leaf);
+    }
+
+    .page-back::before {
+      border-color: rgba(197, 155, 87, 0.35);
+    }
+
+    .back-emblem {
+      text-align: center;
+      letter-spacing: 0.32em;
       font-size: 0.95rem;
-      letter-spacing: 0.24em;
+      border-top: 1px solid rgba(197, 155, 87, 0.45);
+      border-bottom: 1px solid rgba(197, 155, 87, 0.45);
+      padding: 10px 24px;
     }
 
     .photo-frame {
@@ -158,13 +242,41 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       max-height: 100%;
-      border: 1px solid rgba(122, 102, 82, 0.35);
-      padding: 5px;
-      background: #faf4e6;
+      padding: 6px;
+      background: #fbf5e8;
+      border: 1px solid rgba(108, 87, 66, 0.45);
+      box-shadow: inset 0 0 14px rgba(72, 51, 30, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      z-index: 1;
+    }
+
+    /* 四角復古相框角標 */
+    .photo-frame::before,
+    .photo-frame::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--gold-leaf);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .photo-frame::before {
+      top: 4px;
+      left: 4px;
+      border-top: 2px solid var(--gold-leaf);
+      border-left: 2px solid var(--gold-leaf);
+    }
+
+    .photo-frame::after {
+      bottom: 4px;
+      right: 4px;
+      border-bottom: 2px solid var(--gold-leaf);
+      border-right: 2px solid var(--gold-leaf);
     }
 
     .photo-frame img {
@@ -172,14 +284,14 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: sepia(0.08) contrast(0.98);
+      filter: sepia(0.14) contrast(0.97) brightness(0.98);
     }
 
     .placeholder {
       text-align: center;
       color: var(--ink-muted);
       padding: 16px;
-      border: 1px dashed rgba(122, 102, 82, 0.45);
+      border: 1px dashed rgba(108, 87, 66, 0.45);
       width: 100%;
       height: 100%;
       display: flex;
@@ -187,11 +299,12 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      background: rgba(239, 226, 198, 0.45);
     }
 
     .placeholder strong {
       font-size: 1.15rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.18em;
       color: var(--ink-dark);
     }
 
@@ -207,74 +320,95 @@
       justify-content: space-between;
       color: var(--ink-muted);
       font-size: 0.76rem;
-      letter-spacing: 0.14em;
-      padding: 0 4px;
+      letter-spacing: 0.18em;
+      padding: 0 6px;
+      z-index: 1;
     }
 
+    .page-stamp {
+      border: 1px solid rgba(138, 66, 52, 0.55);
+      color: #8a4234;
+      padding: 1px 7px;
+      border-radius: 2px;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      transform: rotate(-1.5deg);
+    }
+
+    /* 復古控制列 */
     .controls {
       margin-top: 22px;
       display: flex;
       align-items: center;
-      gap: 18px;
-      background: rgba(244, 234, 213, 0.08);
-      border: 1px solid rgba(176, 141, 87, 0.35);
+      gap: 16px;
+      background: rgba(39, 25, 18, 0.78);
+      border: 1px solid var(--gold-dim);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(8px);
       padding: 9px 20px;
-      border-radius: 999px;
+      border-radius: 4px;
     }
 
     .btn {
       background: transparent;
-      border: 1px solid rgba(176, 141, 87, 0.55);
-      color: var(--paper-cream);
+      border: 1px solid var(--gold-dim);
+      color: #f3e5c8;
       font-family: inherit;
-      font-size: 0.88rem;
-      letter-spacing: 0.1em;
-      padding: 6px 16px;
-      border-radius: 999px;
+      font-size: 0.86rem;
+      letter-spacing: 0.14em;
+      padding: 6px 15px;
+      border-radius: 3px;
       cursor: pointer;
-      transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: var(--accent-gold);
-      color: #211812;
+      background: var(--gold-leaf);
+      border-color: var(--gold-leaf);
+      color: #1d140f;
     }
 
     .btn:disabled {
-      opacity: 0.35;
+      opacity: 0.32;
       cursor: not-allowed;
     }
 
     .indicator {
-      min-width: 92px;
+      min-width: 96px;
       text-align: center;
-      font-size: 0.88rem;
-      letter-spacing: 0.14em;
-      color: var(--paper-cream);
+      font-family: "Cormorant Garamond", "Noto Serif TC", serif;
+      font-size: 0.96rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-leaf);
     }
 
     .hint {
       margin-top: 10px;
-      font-size: 0.76rem;
-      letter-spacing: 0.1em;
-      color: rgba(244, 234, 213, 0.55);
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: rgba(239, 226, 198, 0.52);
     }
 
     @media (max-width: 600px) {
       .book {
         max-height: 56vw;
       }
+      .book::before {
+        width: 14px;
+      }
       .page-face {
         padding: 8px;
       }
+      .page-face::before {
+        inset: 4px;
+      }
       .controls {
         gap: 10px;
-        padding: 8px 14px;
+        padding: 8px 12px;
       }
       .btn {
-        padding: 6px 12px;
-        font-size: 0.82rem;
+        padding: 6px 11px;
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -282,8 +416,9 @@
 <body>
 
   <header class="header">
+    <div class="eyebrow">Archive · Class Yearbook</div>
     <h1>歲月留聲・畢業紀念冊</h1>
-    <p>16:9 LANDSCAPE YEARBOOK PREVIEW</p>
+    <div class="divider"></div>
   </header>
 
   <main class="stage">
@@ -296,7 +431,7 @@
     <button class="btn" id="nextBtn" type="button">下一頁 →</button>
   </nav>
 
-  <p class="hint">點擊書頁、使用鍵盤左右方向鍵或左右滑動皆可翻頁</p>
+  <p class="hint">點擊書頁、按左右方向鍵或左右滑動即可翻閱</p>
 
   <script>
     const TOTAL_PAGES = 5;
@@ -311,8 +446,9 @@
     const pagesData = Array.from({ length: TOTAL_PAGES }, (_, i) => {
       const pageNum = i + 1;
       return {
-        src: `page${pageNum}.jpg`,
-        label: `PAGE ${String(pageNum).padStart(2, "0")}`,
+        src: `page${pageNum}.png`,
+        fallbackSrc: `page${pageNum}.jpg`,
+        label: `NO. 0${pageNum}`,
         caption: captions[i] || `第 ${pageNum} 頁`
       };
     });
@@ -337,21 +473,26 @@
           </div>
           <div class="page-footer">
             <span>${item.caption}</span>
-            <span>${item.label}</span>
+            <span class="page-stamp">${item.label}</span>
           </div>
         </div>
         <div class="page-face page-back">
-          <span>YEARBOOK</span>
+          <div class="back-emblem">MEMORIES</div>
         </div>
       `;
 
       const img = page.querySelector("img");
       img.addEventListener("error", () => {
+        if (item.fallbackSrc && img.dataset.fallbackTried !== "1") {
+          img.dataset.fallbackTried = "1";
+          img.src = item.fallbackSrc;
+          return;
+        }
         const frame = page.querySelector(".photo-frame");
         frame.innerHTML = `
           <div class="placeholder">
             <strong>${item.label}</strong>
-            <span>請確認 repo 根目錄有 ${item.src}（全小寫 .jpg）</span>
+            <span>找不到 ${item.src}（亦未偵測到 ${item.fallbackSrc}）</span>
           </div>
         `;
       });
