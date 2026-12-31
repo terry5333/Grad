@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>畢業紀念冊｜復古翻頁預覽</title>
+  <title>畢業紀念冊｜復古橫書翻頁預覽</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
@@ -15,8 +15,9 @@
       --ink-dark: #3b2f26;
       --ink-muted: #7a6652;
       --accent-gold: #b08d57;
-      --book-width: min(86vw, 440px);
-      --book-height: calc(var(--book-width) * 1.414); /* A4 直式比例 */
+      /* 16:9 橫式書本尺寸：自適應桌機與手機寬高 */
+      --book-width: min(92vw, 880px);
+      --book-height: calc(var(--book-width) * 9 / 16);
     }
 
     * {
@@ -43,18 +44,17 @@
         );
       color: var(--paper-cream);
       font-family: "Noto Serif TC", "Playfair Display", serif;
-      padding: 24px 16px;
+      padding: 20px 16px;
       overflow-x: hidden;
     }
 
-    /* 頂部標題 */
     .header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .header h1 {
-      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      font-size: clamp(1.3rem, 2.8vw, 1.85rem);
       letter-spacing: 0.18em;
       color: var(--paper-cream);
       font-weight: 600;
@@ -62,15 +62,14 @@
     }
 
     .header p {
-      margin-top: 6px;
-      font-size: 0.85rem;
-      letter-spacing: 0.14em;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
       color: var(--accent-gold);
     }
 
-    /* 書本容器 */
     .stage {
-      perspective: 1800px;
+      perspective: 2200px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -81,15 +80,16 @@
       position: relative;
       width: var(--book-width);
       height: var(--book-height);
+      max-height: 68vh;
+      aspect-ratio: 16 / 9;
       transform-style: preserve-3d;
       box-shadow:
-        0 25px 50px rgba(0, 0, 0, 0.55),
-        0 4px 12px rgba(0, 0, 0, 0.4);
+        0 26px 56px rgba(0, 0, 0, 0.58),
+        0 4px 14px rgba(0, 0, 0, 0.42);
       border-radius: 4px 10px 10px 4px;
       background: #1d1510;
     }
 
-    /* 模擬右側厚書頁邊緣 */
     .book::after {
       content: "";
       position: absolute;
@@ -108,7 +108,6 @@
       z-index: -1;
     }
 
-    /* 單頁 */
     .page {
       position: absolute;
       inset: 0;
@@ -136,14 +135,13 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: 14px;
+      padding: 12px 14px 10px;
       border: 1px solid var(--paper-edge);
       box-shadow:
         inset 18px 0 28px -18px rgba(59, 47, 38, 0.35),
         inset 0 0 0 1px rgba(176, 141, 87, 0.2);
     }
 
-    /* 頁面背面 */
     .page-back {
       transform: rotateY(180deg);
       border-radius: 10px 2px 2px 10px;
@@ -151,17 +149,18 @@
       align-items: center;
       justify-content: center;
       color: var(--ink-muted);
-      font-size: 0.9rem;
-      letter-spacing: 0.2em;
+      font-size: 0.95rem;
+      letter-spacing: 0.24em;
     }
 
-    /* 圖片外框（復古角標感） */
     .photo-frame {
       position: relative;
       flex: 1;
       width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
       border: 1px solid rgba(122, 102, 82, 0.35);
-      padding: 6px;
+      padding: 5px;
       background: #faf4e6;
       display: flex;
       align-items: center;
@@ -177,11 +176,10 @@
       filter: sepia(0.08) contrast(0.98);
     }
 
-    /* 找不到圖片時的佔位樣式 */
     .placeholder {
       text-align: center;
       color: var(--ink-muted);
-      padding: 20px;
+      padding: 16px;
       border: 1px dashed rgba(122, 102, 82, 0.45);
       width: 100%;
       height: 100%;
@@ -189,12 +187,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .placeholder strong {
-      font-size: 1.2rem;
-      letter-spacing: 0.12em;
+      font-size: 1.15rem;
+      letter-spacing: 0.14em;
       color: var(--ink-dark);
     }
 
@@ -203,28 +201,26 @@
       letter-spacing: 0.08em;
     }
 
-    /* 頁尾頁碼 */
     .page-footer {
-      height: 28px;
+      height: 24px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       color: var(--ink-muted);
-      font-size: 0.78rem;
-      letter-spacing: 0.15em;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
       padding: 0 4px;
     }
 
-    /* 控制列 */
     .controls {
-      margin-top: 26px;
+      margin-top: 22px;
       display: flex;
       align-items: center;
       gap: 18px;
       background: rgba(244, 234, 213, 0.08);
       border: 1px solid rgba(176, 141, 87, 0.35);
       backdrop-filter: blur(8px);
-      padding: 10px 20px;
+      padding: 9px 20px;
       border-radius: 999px;
     }
 
@@ -260,15 +256,18 @@
     }
 
     .hint {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 0.76rem;
       letter-spacing: 0.1em;
       color: rgba(244, 234, 213, 0.55);
     }
 
-    @media (max-width: 480px) {
-      :root {
-        --book-width: 88vw;
+    @media (max-width: 600px) {
+      .book {
+        max-height: 56vw;
+      }
+      .page-face {
+        padding: 8px;
       }
       .controls {
         gap: 10px;
@@ -285,7 +284,7 @@
 
   <header class="header">
     <h1>歲月留聲・畢業紀念冊</h1>
-    <p>CLASS YEARBOOK PREVIEW</p>
+    <p>16:9 LANDSCAPE YEARBOOK PREVIEW</p>
   </header>
 
   <main class="stage">
@@ -301,7 +300,6 @@
   <p class="hint">點擊書頁、使用鍵盤左右方向鍵或左右滑動皆可翻頁</p>
 
   <script>
-    // 在這裡設定你的圖片檔名與頁面標籤
     const pagesData = [
       { src: "page1.jpg", label: "PAGE 01", caption: "封面・啟程" },
       { src: "page2.jpg", label: "PAGE 02", caption: "回憶篇章" },
@@ -315,10 +313,9 @@
     const nextBtn = document.getElementById("nextBtn");
     const indicator = document.getElementById("indicator");
 
-    let currentPage = 0; // 0 代表正在看第 1 頁，最大到 pagesData.length - 1
+    let currentPage = 0;
     const pageElements = [];
 
-    // 建立所有頁面
     pagesData.forEach((item, index) => {
       const page = document.createElement("div");
       page.className = "page";
@@ -339,7 +336,6 @@
         </div>
       `;
 
-      // 若圖片尚未上傳，顯示復古佔位卡
       const img = page.querySelector("img");
       img.addEventListener("error", () => {
         const frame = page.querySelector(".photo-frame");
@@ -351,7 +347,6 @@
         `;
       });
 
-      // 點擊書頁：在當前頁時翻到下一頁；已翻過的頁點一下翻回來
       page.addEventListener("click", () => {
         if (page.classList.contains("flipped")) {
           goPrev();
@@ -397,13 +392,11 @@
     prevBtn.addEventListener("click", goPrev);
     nextBtn.addEventListener("click", goNext);
 
-    // 鍵盤左右鍵翻頁
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") goNext();
       if (e.key === "ArrowLeft") goPrev();
     });
 
-    // 手機左右滑動翻頁
     let touchStartX = 0;
     bookEl.addEventListener("touchstart", (e) => {
       touchStartX = e.changedTouches[0].screenX;
