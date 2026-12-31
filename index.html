@@ -15,7 +15,6 @@
       --ink-dark: #3b2f26;
       --ink-muted: #7a6652;
       --accent-gold: #b08d57;
-      /* 16:9 橫式書本尺寸：自適應桌機與手機寬高 */
       --book-width: min(92vw, 880px);
       --book-height: calc(var(--book-width) * 9 / 16);
     }
@@ -300,13 +299,23 @@
   <p class="hint">點擊書頁、使用鍵盤左右方向鍵或左右滑動皆可翻頁</p>
 
   <script>
-    const pagesData = [
-      { src: "page1.jpg", label: "PAGE 01", caption: "封面・啟程" },
-      { src: "page2.jpg", label: "PAGE 02", caption: "回憶篇章" },
-      { src: "page3.jpg", label: "PAGE 03", caption: "校園日常" },
-      { src: "page4.jpg", label: "PAGE 04", caption: "並肩時光" },
-      { src: "page5.jpg", label: "PAGE 05", caption: "封底・再見" }
+    const TOTAL_PAGES = 5;
+    const captions = [
+      "封面・啟程",
+      "回憶篇章",
+      "校園日常",
+      "並肩時光",
+      "封底・再見"
     ];
+
+    const pagesData = Array.from({ length: TOTAL_PAGES }, (_, i) => {
+      const pageNum = i + 1;
+      return {
+        src: `page${pageNum}.jpg`,
+        label: `PAGE ${String(pageNum).padStart(2, "0")}`,
+        caption: captions[i] || `第 ${pageNum} 頁`
+      };
+    });
 
     const bookEl = document.getElementById("book");
     const prevBtn = document.getElementById("prevBtn");
@@ -342,7 +351,7 @@
         frame.innerHTML = `
           <div class="placeholder">
             <strong>${item.label}</strong>
-            <span>請將 ${item.src} 放入與 index.html 同一層資料夾</span>
+            <span>請確認 repo 根目錄有 ${item.src}（全小寫 .jpg）</span>
           </div>
         `;
       });
