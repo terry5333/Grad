@@ -11,13 +11,13 @@
     :root {
       --bg-wood: #1d140f;
       --paper-cream: #efe2c6;
-      --paper-aged: #e3d0ab;
       --paper-edge: #c8b087;
       --ink-dark: #2f231a;
       --ink-muted: #6c5742;
       --gold-leaf: #c59b57;
       --gold-dim: rgba(197, 155, 87, 0.42);
       --leather-spine: #2a1812;
+      /* 預設先用 16:9，圖片載入後會由 JS 動態更新 */
       --book-width: min(92vw, 900px);
       --book-height: calc(var(--book-width) * 9 / 16);
     }
@@ -50,7 +50,6 @@
       overflow-x: hidden;
     }
 
-    /* 典藏刊頭 */
     .header {
       text-align: center;
       margin-bottom: 18px;
@@ -94,7 +93,6 @@
       font-size: 0.72rem;
     }
 
-    /* 書本舞台 */
     .stage {
       perspective: 2400px;
       display: flex;
@@ -107,18 +105,17 @@
       position: relative;
       width: var(--book-width);
       height: var(--book-height);
-      max-height: 68vh;
-      aspect-ratio: 16 / 9;
       transform-style: preserve-3d;
       border-radius: 5px 11px 11px 5px;
       background: var(--leather-spine);
+      /* 翻頁換不同比例照片時平滑調整書本大小 */
+      transition: width 0.55s cubic-bezier(0.25, 0.8, 0.25, 1), height 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
       box-shadow:
         0 30px 64px rgba(0, 0, 0, 0.72),
         0 6px 18px rgba(0, 0, 0, 0.5),
         inset 0 0 0 1px var(--gold-dim);
     }
 
-    /* 書脊壓紋與燙金線 */
     .book::before {
       content: "";
       position: absolute;
@@ -138,7 +135,6 @@
       pointer-events: none;
     }
 
-    /* 右側厚書頁側邊 */
     .book::after {
       content: "";
       position: absolute;
@@ -200,7 +196,6 @@
         inset 0 0 0 1px rgba(197, 155, 87, 0.32);
     }
 
-    /* 雙線內框 */
     .page-face::before {
       content: "";
       position: absolute;
@@ -240,8 +235,7 @@
       position: relative;
       flex: 1;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 100%;
+      min-height: 0;
       padding: 6px;
       background: #fbf5e8;
       border: 1px solid rgba(108, 87, 66, 0.45);
@@ -253,7 +247,6 @@
       z-index: 1;
     }
 
-    /* 四角復古相框角標 */
     .photo-frame::before,
     .photo-frame::after {
       content: "";
@@ -282,7 +275,7 @@
     .photo-frame img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       filter: sepia(0.14) contrast(0.97) brightness(0.98);
     }
@@ -315,6 +308,7 @@
 
     .page-footer {
       height: 24px;
+      flex-shrink: 0;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -335,7 +329,6 @@
       transform: rotate(-1.5deg);
     }
 
-    /* 復古控制列 */
     .controls {
       margin-top: 22px;
       display: flex;
@@ -390,9 +383,6 @@
     }
 
     @media (max-width: 600px) {
-      .book {
-        max-height: 56vw;
-      }
       .book::before {
         width: 14px;
       }
@@ -460,6 +450,33 @@
 
     let currentPage = 0;
     const pageElements = [];
+    const pageRatios = new Array(TOTAL_PAGES).fill(16 / 9); // 紀錄每頁照片真實寬高比
+
+    // 依照片比例與螢幕大小計算書本尺寸（保留刊頭與按鈕空間）
+    function applyBookSize(index) {
+      const ratio = pageRatios[index] || (16 / 9);
+      const isMobile = window.innerWidth <= 600;
+      const horizontalPad = isMobile ? 28 : 40;
+      const verticalPad = isMobile ? 16 : 24;
+
+      // 扣除相框邊距與頁尾高度，確保照片區比例貼合原圖
+      const maxW = Math.min(window.innerWidth * 0.92, 920);
+      const maxH = Math.min(window.innerHeight * 0.68, 680);
+
+      let frameW = maxW - horizontalPad;
+      let frameH = frameW / ratio;
+
+      if (frameH + verticalPad > maxH) {
+        frameH = maxH - verticalPad;
+        frameW = frameH * ratio;
+      }
+
+      const bookW = Math.max(220, Math.round(frameW + horizontalPad));
+      const bookH = Math.max(180, Math.round(frameH + verticalPad));
+
+      document.documentElement.style.setProperty("--book-width", `${bookW}px`);
+      document.documentElement.style.setProperty("--book-height", `${bookH}px`);
+    }
 
     pagesData.forEach((item, index) => {
       const page = document.createElement("div");
@@ -469,7 +486,7 @@
       page.innerHTML = `
         <div class="page-face page-front">
           <div class="photo-frame">
-            <img src="${item.src}" alt="${item.caption}" loading="lazy" />
+            <img src="${item.src}" alt="${item.caption}" />
           </div>
           <div class="page-footer">
             <span>${item.caption}</span>
@@ -482,6 +499,16 @@
       `;
 
       const img = page.querySelector("img");
+
+      img.addEventListener("load", () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          pageRatios[index] = img.naturalWidth / img.naturalHeight;
+          if (index === currentPage) {
+            applyBookSize(index);
+          }
+        }
+      });
+
       img.addEventListener("error", () => {
         if (item.fallbackSrc && img.dataset.fallbackTried !== "1") {
           img.dataset.fallbackTried = "1";
@@ -520,6 +547,7 @@
         }
       });
 
+      applyBookSize(currentPage);
       indicator.textContent = `${currentPage + 1} / ${pagesData.length}`;
       prevBtn.disabled = currentPage === 0;
       nextBtn.disabled = currentPage === pagesData.length - 1;
@@ -546,6 +574,8 @@
       if (e.key === "ArrowRight") goNext();
       if (e.key === "ArrowLeft") goPrev();
     });
+
+    window.addEventListener("resize", () => applyBookSize(currentPage));
 
     let touchStartX = 0;
     bookEl.addEventListener("touchstart", (e) => {
